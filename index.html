@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For QOMH 💜</title>
+<style>
+/* --- PURPLE AESTHETIC --- */
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #b266ff, #d9b3ff, #e0c3fc);
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    overflow: hidden;
+    transition: background 1s ease;
+}
+
+/* --- CARDS --- */
+.card {
+    background: rgba(255,255,255,0.25);
+    padding: 30px 40px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(106, 13, 173, 0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    z-index: 10;
+    transition: all 0.5s ease;
+}
+
+.stitch, .sad-stitch {
+    width: 150px;
+    max-width: 60%;
+    margin-bottom: 15px;
+}
+
+.stitch {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+h1 { font-size: 2em; margin-bottom: 10px; text-shadow: 0 2px 5px rgba(106,13,173,0.3);}
+p { font-size: 1.1em; margin-bottom: 20px; }
+
+#timer { font-weight: bold; font-size: 1.1em; margin-top: 15px; text-shadow: 0 0 5px #b266ff; }
+#note { font-style: italic; color: #fff; margin-top: 15px; background: rgba(106,13,173,0.3); padding: 15px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.3);}
+
+button {
+    padding: 12px 25px;
+    border-radius: 25px;
+    border: none;
+    background: white;
+    color: #8A2BE2;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(138,43,226,0.4);
+}
+
+.hidden { display: none !important; }
+
+/* --- HEARTBREAK --- */
+.heartbroken-bg { background: linear-gradient(to bottom, #240046, #10002b, #000000) !important; }
+.shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; transform: translate3d(0,0,0);}
+@keyframes shake {10%,90%{transform:translate3d(-4px,0,0);}20%,80%{transform:translate3d(8px,0,0);}30%,50%,70%{transform:translate3d(-16px,0,0);}40%,60%{transform:translate3d(16px,0,0);}}
+
+#heartbreakOverlay {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:20;
+    text-align:center; background: transparent;
+}
+
+.broken-heart { font-size: 80px; animation: breakHeart 2s forwards; margin-bottom: 20px; }
+.sad-text { font-size: 1.5em; color: #e0c3fc; opacity:0; animation: fadeIn 2s 1s forwards; }
+@keyframes breakHeart {0%{transform:scale(0);opacity:0;}50%{transform:scale(1.2);opacity:1;}100%{transform:scale(1);opacity:1;}}
+@keyframes fadeIn { to{opacity:1;} }
+
+#tryAgainBtn { margin-top:30px; background:#4b0082; color:white; border:1px solid #9932cc; animation: fadeIn 3s 1s forwards; opacity:0;}
+
+/* --- HAPPY + FLOATING HEARTS --- */
+.happy-bg { background: linear-gradient(135deg, #9d50bb, #6e48aa) !important; }
+
+.floating-heart {
+    position: absolute;
+    font-size: 24px;
+    animation: floatHeart linear infinite;
+    user-select: none;
+    pointer-events: none;
+    z-index: 5;
+}
+
+@keyframes floatHeart {
+    0% { transform: translateY(0) scale(1); opacity:1; }
+    100% { transform: translateY(-600px) scale(1.5); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Valentine Prompt -->
+<div class="card" id="valentineCard">
+    <img class="stitch" src="stitchgoofy.gif" alt="Cute Stitch">
+    <h1>Hey QOMH 💍🤍</h1>
+    <p>Will you be my Valentine? 🥺</p>
+    <div style="display:flex; justify-content:center; gap:10px;">
+        <button id="yesBtn">Yes 💜</button>
+        <button id="noBtn">No 🙈</button>
+    </div>
+</div>
+
+<!-- Main Love Card -->
+<div class="card hidden" id="mainCard">
+    <img class="stitch" src="stitchhappy.gif" alt="Happy Stitch">
+    <h1>YAY! 💕</h1>
+    <p id="note">I love you 💜</p>
+    <p id="timer"></p>
+    <button id="newNoteBtn">Show me another note 💜</button>
+</div>
+
+<!-- Heartbreak Overlay -->
+<div id="heartbreakOverlay" class="hidden">
+    <img class="sad-stitch" src="stitchsad.gif" alt="Sad Stitch">
+    <div class="broken-heart">💔</div>
+    <div class="sad-text">My little heart is broken...</div>
+    <button id="tryAgainBtn">Let me try again? 🥺</button>
+</div>
+
+<script>
+// --- LOVE NOTES ---
+const loveNotes = [
+"💜 You make my heart skip a beat","✨ Every day with you is magic","😘 You're my favorite hello and hardest goodbye",
+"💖 I’m yours, forever and always","🏡 Being with you feels like home","☀️ You are my sunshine on rainy days",
+"🍫 I love you more than chocolate","😎 You make me the happiest person alive","🥰 Every moment with you is a treasure",
+"💫 You’re my dream come true","💓 You’re my heartbeat","🌈 You make my world brighter","💖 You complete me",
+"🙏💜 Forever grateful for you","⭐ You’re my star","💭 I can’t stop thinking about you","💌 My heart is yours",
+"😍 You make my world colorful","🎶 Every song reminds me of you","💑 You’re my forever partner","🕊️ You’re my safe haven",
+"🏞️ You make life an adventure","🌟 I’m lucky to have you","💎 You’re my treasure","🌙 I love you to the moon and back",
+"💘 My heart beats for you","🎵 You make my soul sing","🥰 Every smile of yours melts me","✨ You’re my favorite thought",
+"💜 Life is better with you","😇 You’re my angel","💖 You’re my world","🌈 You bring colors to my days",
+"🥳 You make life fun","💓 I’m addicted to your love","🪄 You make magic real","🏡 Being with you feels like home",
+"🎉 Every moment with you is a gift","🍬 You make life sweeter","😎 You’re my coolest companion","💌 My heart belongs to you",
+"💫 You’re my shining star","💭 I dream of you every day","🌹 You’re my rose","🎀 You make everything prettier",
+"🍀 I’m lucky you exist","💞 You complete me","💜 My favorite person ever","🎇 You light up my world"
+];
+
+const noteEl = document.getElementById("note");
+document.getElementById("newNoteBtn").addEventListener("click", () => {
+    const idx = Math.floor(Math.random() * loveNotes.length);
+    noteEl.style.opacity = 0;
+    setTimeout(()=>{noteEl.textContent = loveNotes[idx]; noteEl.style.opacity=1;},200);
+});
+
+// --- TIMER ---
+const timerEl = document.getElementById("timer");
+const startDate = new Date(2024,7,20); // August 20, 2024
+function updateTimer(){
+    const now = new Date();
+    let diff=Math.floor((now-startDate)/1000);
+    const months=Math.floor(diff/(30*24*60*60)); diff-=months*30*24*60*60;
+    const weeks=Math.floor(diff/(7*24*60*60)); diff-=weeks*7*24*60*60;
+    const days=Math.floor(diff/(24*60*60)); diff-=days*24*60*60;
+    const hours=Math.floor(diff/3600); diff-=hours*3600;
+    const minutes=Math.floor(diff/60); const seconds=diff%60;
+    timerEl.textContent=`${months} months, ${weeks} weeks, ${days} days, ${hours}h ${minutes}m ${seconds}s`;
+}
+updateTimer(); setInterval(updateTimer,1000);
+
+// --- INTERACTIONS ---
+const valentineCard = document.getElementById("valentineCard");
+const mainCard = document.getElementById("mainCard");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const heartbreakOverlay = document.getElementById("heartbreakOverlay");
+const tryAgainBtn = document.getElementById("tryAgainBtn");
+
+// YES CLICK
+yesBtn.addEventListener("click", () => {
+    valentineCard.classList.add("hidden");
+    mainCard.classList.remove("hidden");
+    document.body.classList.add("happy-bg");
+    mainCard.querySelector(".stitch").style.transform = "scale(1.2)";
+    setTimeout(()=>{mainCard.querySelector(".stitch").style.transform="scale(1)";},500);
+    
+    // Floating hearts effect
+    for(let i=0;i<30;i++){
+        const heart = document.createElement("div");
+        heart.className="floating-heart";
+        heart.textContent="💜";
+        heart.style.left = Math.random()*window.innerWidth + "px";
+        heart.style.animationDuration = 3+Math.random()*3 + "s";
+        heart.style.fontSize = 20+Math.random()*20 + "px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+    }
+});
+
+// NO BUTTON WIGGLE + CLICK
+noBtn.addEventListener("mouseenter", () => {
+    const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+    const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+    const x = (Math.random()-0.5)*100 + noBtn.offsetLeft;
+    const y = (Math.random()-0.5)*100 + noBtn.offsetTop;
+    noBtn.style.position='absolute';
+    noBtn.style.left = Math.min(Math.max(0,x),maxX)+'px';
+    noBtn.style.top = Math.min(Math.max(0,y),maxY)+'px';
+});
+
+noBtn.addEventListener("click", () => {
+    valentineCard.classList.add("hidden");
+    document.body.classList.add("heartbroken-bg","shake");
+    heartbreakOverlay.classList.remove("hidden");
+    setTimeout(()=>{tryAgainBtn.style.opacity="1";},2000);
+});
+
+// TRY AGAIN → RESET
+tryAgainBtn.addEventListener("click", ()=>{
+    heartbreakOverlay.classList.add("hidden");
+    document.body.classList.remove("heartbroken-bg","shake");
+    valentineCard.classList.remove("hidden");
+    noBtn.style.position='static';
+});
+</script>
+
+</body>
+</html>
